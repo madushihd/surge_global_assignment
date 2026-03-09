@@ -1,0 +1,70 @@
+{
+  "relatedProductsAPI": {
+    "baseURL": "https://api.ebay.com",
+    "endpoint": "/buy/browse/v1/item_summary/search",
+    "method": "GET",
+    "description": "Related Best Sellers recommendation endpoint"
+  },
+
+  "validRequests": [
+    {
+      "scenario": "TC-A01 — Valid category returns products",
+      "params": {
+        "q": "leather bifold wallet",
+        "category_ids": "15726",
+        "limit": 6,
+        "sort": "newlyListed"
+      },
+      "expectedStatus": 200,
+      "expectedFields": ["itemSummaries", "total", "href"],
+      "minItemCount": 1,
+      "maxItemCount": 6
+    },
+    {
+      "scenario": "TC-A03 — Price filter enforced in response",
+      "params": {
+        "q": "leather wallet",
+        "category_ids": "15726",
+        "filter": "price:[20..40]",
+        "limit": 6
+      },
+      "expectedStatus": 200,
+      "priceRange": {
+        "min": 20.00,
+        "max": 40.00,
+        "currency": "USD"
+      }
+    }
+  ],
+
+  "invalidRequests": [
+    {
+      "scenario": "TC-A04 — Missing auth token returns 401",
+      "missingAuth": true,
+      "expectedStatus": 401,
+      "expectedError": "Unauthorized"
+    },
+    {
+      "scenario": "TC-A05 — Invalid category ID returns 400",
+      "params": {
+        "q": "wallet",
+        "category_ids": "INVALID_CATEGORY_999999",
+        "limit": 6
+      },
+      "expectedStatus": 400
+    }
+  ],
+
+  "edgeCases": [
+    {
+      "scenario": "TC-A02 — Empty result set handled gracefully",
+      "params": {
+        "q": "xyzproductdoesnotexist123456789",
+        "category_ids": "15726",
+        "limit": 6
+      },
+      "expectedStatus": 200,
+      "expectedItemCount": 0
+    }
+  ]
+}

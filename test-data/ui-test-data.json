@@ -1,0 +1,38 @@
+{
+  "viewports": {
+    "desktop": { "width": 1280, "height": 800 },
+    "tablet":  { "width": 768,  "height": 1024 },
+    "mobile":  { "width": 375,  "height": 812 }
+  },
+
+  "browsers": ["chromium", "firefox", "webkit"],
+
+  "uiValidations": [
+    {
+      "scenario": "TC-U01 — Product cards display required attributes",
+      "requiredCardAttributes": ["image", "title", "price"],
+      "optionalCardAttributes": ["sellerRating", "shippingCost", "likeButton"]
+    },
+    {
+      "scenario": "TC-U02 — Long product title truncated with ellipsis",
+      "maxTitleLength": 80,
+      "truncationIndicator": "..."
+    },
+    {
+      "scenario": "TC-U03 — Broken image shows placeholder",
+      "placeholderAltText": "Image not available",
+      "placeholderSelector": "img[alt*='not available'], img[src*='placeholder']"
+    },
+    {
+      "scenario": "TC-U04 — Add to Cart button design spec",
+      "buttonLabel": "Add to cart",
+      "expectedTextCasing": "sentence"
+    },
+    {
+      "scenario": "TC-U05 — Related section layout",
+      "expectedLayout": "grid",
+      "columnsDesktop": 3,
+      "rowsDesktop": 2
+    }
+  ]
+}

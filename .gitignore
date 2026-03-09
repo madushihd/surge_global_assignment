@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Environment files (contain credentials — NEVER commit)
+config/.env.*
+!config/.env.example
+
+# Test Artifacts
+reports/allure-results/
+reports/allure-report/
+reports/cucumber-report/
+screenshots/passed/
+screenshots/failed/
+logs/
+
+# Playwright
+test-results/
+playwright-report/
+
+# Traces (can be large)
+reports/traces/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.iml

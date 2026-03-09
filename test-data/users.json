@@ -1,0 +1,23 @@
+{
+  "loggedInUser": {
+    "email": "qa.test.user@example.com",
+    "password": "TestPass@2025!",
+    "username": "qa_test_user",
+    "type": "registered",
+    "description": "Standard logged-in user for cart, watchlist, and like button tests"
+  },
+  "guestUser": {
+    "email": "",
+    "password": "",
+    "username": "guest",
+    "type": "guest",
+    "description": "Unauthenticated user — tests login redirect behaviour"
+  },
+  "newUser": {
+    "email": "qa.new.user@example.com",
+    "password": "NewUser@2025!",
+    "username": "qa_new_user",
+    "type": "new",
+    "description": "Fresh account with no watchlist or cart items"
+  }
+}

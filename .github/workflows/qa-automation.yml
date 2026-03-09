@@ -1,0 +1,225 @@
+
+name: QA Automation — Playwright + Cucumber
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 2 * * *"     # Nightly regression at 02:00 UTC
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: "Browser to run tests on"
+        required: false
+        default: "chromium"
+        type: choice
+        options: [chromium, firefox, webkit]
+      tags:
+        description: "Cucumber tags (e.g. @smoke, @regression)"
+        required: false
+        default: "@smoke"
+      environment:
+        description: "Target environment"
+        required: false
+        default: "staging"
+        type: choice
+        options: [staging, production]
+
+jobs:
+  # ── Smoke Tests (fast, on every push) 
+  smoke-tests:
+    name: Smoke Tests — ${{ github.event.inputs.browser || 'chromium' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: automation-framework/package-lock.json
+
+      - name: Install Dependencies
+        working-directory: automation-framework
+        run: npm ci
+
+      - name: Install Playwright Browsers
+        working-directory: automation-framework
+        run: npx playwright install --with-deps ${{ github.event.inputs.browser || 'chromium' }}
+
+      - name: Run Smoke Tests
+        working-directory: automation-framework
+        env:
+          ENV:      ${{ github.event.inputs.environment || 'staging' }}
+          BROWSER:  ${{ github.event.inputs.browser || 'chromium' }}
+          HEADLESS: "true"
+          CI:       "true"
+          TEST_USER_EMAIL:    ${{ secrets.TEST_USER_EMAIL }}
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+          EBAY_APP_ID:        ${{ secrets.EBAY_APP_ID }}
+        run: npm run test:smoke
+
+      - name: Upload Allure Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-smoke-${{ github.run_number }}
+          path: automation-framework/reports/allure-results/
+          retention-days: 7
+
+      - name: Upload Failure Screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-smoke-${{ github.run_number }}
+          path: automation-framework/screenshots/failed/
+          retention-days: 7
+
+      - name: Upload Cucumber HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-report-smoke-${{ github.run_number }}
+          path: automation-framework/reports/cucumber-report/
+          retention-days: 7
+
+  # ── Full Regression (nightly + manual) 
+  regression-tests:
+    name: Full Regression — ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: automation-framework/package-lock.json
+
+      - name: Install Dependencies
+        working-directory: automation-framework
+        run: npm ci
+
+      - name: Install Playwright Browsers
+        working-directory: automation-framework
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Run Full Regression
+        working-directory: automation-framework
+        env:
+          ENV:      staging
+          BROWSER:  ${{ matrix.browser }}
+          HEADLESS: "true"
+          CI:       "true"
+          TEST_USER_EMAIL:    ${{ secrets.TEST_USER_EMAIL }}
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+          EBAY_APP_ID:        ${{ secrets.EBAY_APP_ID }}
+        run: npm run test:regression
+
+      - name: Upload Allure Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ matrix.browser }}-${{ github.run_number }}
+          path: automation-framework/reports/allure-results/
+          retention-days: 30
+
+      - name: Upload Failure Screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-failed-${{ matrix.browser }}-${{ github.run_number }}
+          path: automation-framework/screenshots/failed/
+          retention-days: 30
+
+  # ── API Tests (fast, isolated) 
+  api-tests:
+    name: API Contract Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: automation-framework/package-lock.json
+
+      - name: Install Dependencies
+        working-directory: automation-framework
+        run: npm ci
+
+      - name: Install Chromium (minimal — API tests need a browser context)
+        working-directory: automation-framework
+        run: npx playwright install chromium --with-deps
+
+      - name: Run API Tests
+        working-directory: automation-framework
+        env:
+          ENV:         staging
+          BROWSER:     chromium
+          HEADLESS:    "true"
+          CI:          "true"
+          EBAY_APP_ID: ${{ secrets.EBAY_APP_ID }}
+        run: npm run test:api
+
+      - name: Upload API Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-results-${{ github.run_number }}
+          path: automation-framework/reports/
+          retention-days: 14
+
+  # ── Publish Allure Report (after all jobs) 
+  publish-allure-report:
+    name: Publish Allure Report
+    needs: [smoke-tests]
+    runs-on: ubuntu-latest
+    if: always()
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Download Allure Results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          merge-multiple: true
+          path: allure-results
+
+      - name: Generate Allure Report
+        uses: simple-elf/allure-report-action@master
+        with:
+          allure_results: allure-results
+          gh_pages:       gh-pages
+          allure_report:  allure-report
+
+      - name: Deploy Allure Report to GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir:    allure-report

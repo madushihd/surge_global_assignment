@@ -1,0 +1,35 @@
+{
+  "walletProduct": {
+    "itemId": "154321098765",
+    "title": "Men's Genuine Leather Bifold Wallet",
+    "category": "Wallets",
+    "subCategory": "Leather Bifold Wallets",
+    "price": 29.99,
+    "url": "/itm/154321098765",
+    "priceTolerancePercent": 20,
+    "maxRelatedProducts": 6,
+    "tags": ["@smoke", "@functional", "@regression"]
+  },
+  "phoneProduct": {
+    "itemId": "155876543210",
+    "title": "Apple iPhone 14 Pro Max 256GB",
+    "category": "Cell Phones & Smartphones",
+    "subCategory": "Apple iPhones",
+    "price": 899.00,
+    "url": "/itm/155876543210",
+    "priceTolerancePercent": 20,
+    "maxRelatedProducts": 6,
+    "tags": ["@functional", "@regression"]
+  },
+  "watchProduct": {
+    "itemId": "156987654321",
+    "title": "Casio Men's Classic Quartz Watch",
+    "category": "Watches",
+    "subCategory": "Wristwatches",
+    "price": 45.00,
+    "url": "/itm/156987654321",
+    "priceTolerancePercent": 20,
+    "maxRelatedProducts": 6,
+    "tags": ["@regression"]
+  }
+}

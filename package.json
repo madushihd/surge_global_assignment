@@ -1,0 +1,39 @@
+{
+  "name": "ebay-related-bestsellers-automation",
+  "version": "1.0.0",
+  "description": "Enterprise QA Automation Framework — eBay Related Best Seller Products | Playwright + Cucumber + BDD + POM",
+  "author": "QA Lead Candidate",
+  "license": "MIT",
+  "scripts": {
+    "test": "cucumber-js",
+    "test:functional": "cucumber-js --tags @functional",
+    "test:ui": "cucumber-js --tags @ui",
+    "test:api": "cucumber-js --tags @api",
+    "test:smoke": "cucumber-js --tags @smoke",
+    "test:regression": "cucumber-js --tags @regression",
+    "test:headed": "HEADLESS=false cucumber-js",
+    "test:chrome": "BROWSER=chromium cucumber-js",
+    "test:firefox": "BROWSER=firefox cucumber-js",
+    "test:webkit": "BROWSER=webkit cucumber-js",
+    "test:staging": "ENV=staging cucumber-js",
+    "test:prod": "ENV=production cucumber-js",
+    "allure:generate": "allure generate reports/allure-results --clean -o reports/allure-report",
+    "allure:open": "allure open reports/allure-report",
+    "allure:serve": "allure serve reports/allure-results",
+    "report:html": "npx cucumber-html-reporter",
+    "clean": "rm -rf reports/allure-results/* reports/allure-report/* reports/cucumber-report/* screenshots/passed/* screenshots/failed/*"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.42.0",
+    "playwright": "^1.42.0"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^10.3.1",
+    "@cucumber/html-formatter": "^21.3.1",
+    "allure-cucumberjs": "^2.15.1",
+    "allure-js-commons": "^2.15.1",
+    "cucumber-html-reporter": "^7.1.1",
+    "dotenv": "^16.4.5",
+    "winston": "^3.12.0"
+  }
+}
